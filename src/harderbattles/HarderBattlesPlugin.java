@@ -1,7 +1,6 @@
 package harderbattles;
 
 import com.fs.starfarer.api.BaseModPlugin;
-import com.fs.starfarer.api.Global;
 
 import lunalib.lunaSettings.LunaSettings;
 import lunalib.lunaSettings.LunaSettingsListener;
@@ -11,8 +10,6 @@ import lunalib.lunaSettings.LunaSettingsListener;
  * pre-battle dialogue listener.
  */
 public class HarderBattlesPlugin extends BaseModPlugin {
-
-	private static final String INIT_KEY = "$hb_initialized";
 
 	/** JVM-global guard: ScriptStore's repository outlives individual saves. */
 	private static boolean simPluginRegistered = false;
@@ -31,21 +28,25 @@ public class HarderBattlesPlugin extends BaseModPlugin {
 
 	@Override
 	public void onGameLoad(boolean newGame) {
-		// All specialisation application happens in a CombatEnginePlugin,
+		// All specialisation application happens in an EveryFrameCombatPlugin,
 		// which runs for every combat engine (real battles and simulations
 		// alike) regardless of which BattleCreationPlugin other mods claim.
-		// ScriptStore's object repository is the registration point for those;
-		// its getter is obfuscated (o00000) in 0.98.5a. The repository is
-		// static and survives save loads, so guard against double registration.
+		// CombatEngine.init() picks up every CombatEnginePlugin in ScriptStore's
+		// object repository and adds the EveryFrameCombatPlugin ones as
+		// per-frame plugins; its getter is obfuscated (o00000) in 0.98.5a. The
+		// repository is static and survives save loads, so guard against double
+		// registration.
 		if (!simPluginRegistered) {
 			simPluginRegistered = true;
 			com.fs.starfarer.loading.scripts.ScriptStore.o00000()
 					.add(new HarderBattlesCombatEnginePlugin());
 		}
 
-		if (Global.getSector().getMemoryWithoutUpdate().contains(INIT_KEY)) return;
-		Global.getSector().getMemoryWithoutUpdate().set(INIT_KEY, true);
-
+		// No sector-memory guard here: onGameLoad runs once per game load with
+		// a fresh sector, so the listener and snippets must be registered every
+		// time. Guarding on sector memory skipped them on existing saves, which
+		// left the pre-battle info and debug options missing while the (persisted)
+		// LunaLib settings entry still showed.
 		LunaSettings.SettingsCreator.addInt(HarderBattlesSpecs.MOD_ID, "difficulty",
 				"Difficulty", "Strength of enemy fleet specialisations. 1 = weakest, 20 = strongest.",
 				1, 1, 20, "Harder Battles");
