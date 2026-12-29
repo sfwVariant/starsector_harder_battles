@@ -1,6 +1,8 @@
 fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
-difficulty,Difficulty,Int,1,,"Strength of enemy fleet specializations. 1 = weakest, 20 = strongest.",1,20,
+difficulty,Difficulty,Int,1,,"Strength of enemy fleet specializations. 1 = weakest, 9 = strongest.",1,9,
 specializations_info,Fleet Specializations,Text,"Every enemy fleet gains one random specialization from each category. Values below are for the current difficulty (1).
+
+The display only refreshes when you 'save all' and tab back to this page.
 
 [Offense]
 Siege Package: +10%% Weapon Range
@@ -9,6 +11,7 @@ Bypassed Weapon Safeties: +15%% Weapon Fire Rate
 
 [Defense]
 Flexible Shield Deformers: -10%% Damage Taken by Shields
+Special Armor Composites: -10%% Damage Taken by Armor
 Redundant Hull Sections: +20%% Hull Strength
 
 [Hybrid]

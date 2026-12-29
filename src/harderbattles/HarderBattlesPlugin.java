@@ -48,15 +48,15 @@ public class HarderBattlesPlugin extends BaseModPlugin {
 		// left the pre-battle info and debug options missing while the (persisted)
 		// LunaLib settings entry still showed.
 		LunaSettings.SettingsCreator.addInt(HarderBattlesSpecs.MOD_ID, "difficulty",
-				"Difficulty", "Strength of enemy fleet specializations. 1 = weakest, 20 = strongest.",
-				1, 1, 20, "");
+				"Difficulty", "Strength of enemy fleet specializations. 1 = weakest, 9 = strongest.",
+				1, 1, 9, "");
 		LunaSettings.SettingsCreator.refresh(HarderBattlesSpecs.MOD_ID);
 
 		new HarderBattlesDialogListener(); // registers itself
 		new HarderBattlesDebugSnippets(); // registers LunaLib debug snippets
 	}
 
-	/** Current difficulty setting (1-20); defaults to 1 if unreadable. */
+	/** Current difficulty setting (1-9); defaults to 1 if unreadable. */
 	public static int getDifficulty() {
 		Integer d = LunaSettings.getInt(HarderBattlesSpecs.MOD_ID, "difficulty");
 		return d == null ? 1 : d;

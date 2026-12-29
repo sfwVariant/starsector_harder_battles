@@ -17,7 +17,7 @@ public final class HarderBattlesInfoText {
 
 	private HarderBattlesInfoText() {}
 
-	/** Full info text for the given difficulty (1-5). */
+	/** Full info text for the given difficulty (1-9). */
 	public static String build(int difficulty) {
 		StringBuilder sb = new StringBuilder();
 		sb.append("Every enemy fleet gains one random specialization from each category. ");

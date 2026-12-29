@@ -1,0 +1,8 @@
+{
+    "harder_battles": {
+
+        #Custom icon shown for this mod in the LunaLib settings menu.
+        #Square image; anything other than 40x40 gets scaled, so keep width == height.
+        "iconPath": "graphics/icons/harder_battles_icon.png",
+    }
+}

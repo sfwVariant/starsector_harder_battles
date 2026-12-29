@@ -21,6 +21,12 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * is written at most once per dialogue instance, because the game can fire
  * {@link #reportShownInteractionDialog} more than once for the same dialogue
  * (which previously appended the block a second time right below the first).
+ *
+ * <p>Each interacted fleet is also marked as the "main" fleet (see
+ * {@link HarderBattlesSpecs#MAIN_KEY}); the mark is <em>moved</em> to the new
+ * fleet, so the last fleet whose bonuses were displayed in dialogue is always
+ * the main one. The combat plugin applies the main fleet's bonuses to every
+ * enemy fleet in the battle.
  */
 public class HarderBattlesDialogListener extends com.fs.starfarer.api.campaign.BaseCampaignEventListener {
 
@@ -32,6 +38,13 @@ public class HarderBattlesDialogListener extends com.fs.starfarer.api.campaign.B
 	 * so it is written normally.
 	 */
 	private static InteractionDialogAPI lastWrittenDialog;
+
+	/**
+	 * The fleet most recently marked as main. The mark is moved here whenever a
+	 * different fleet is interacted with, so it always matches the last fleet
+	 * whose bonuses were displayed in dialogue.
+	 */
+	private static CampaignFleetAPI lastMarkedFleet;
 
 	public HarderBattlesDialogListener() {
 		super(true);
@@ -54,6 +67,14 @@ public class HarderBattlesDialogListener extends com.fs.starfarer.api.campaign.B
 			specs = HarderBattlesDebugSnippets.rollForced();
 			mem.set(HarderBattlesSpecs.MEM_KEY, HarderBattlesSpecs.serialize(specs));
 		}
+
+		// Move the main-fleet mark to this fleet: the last bonuses displayed in
+		// dialogue are the ones the combat plugin applies to every enemy fleet.
+		if (lastMarkedFleet != null && lastMarkedFleet != fleet) {
+			lastMarkedFleet.getMemoryWithoutUpdate().unset(HarderBattlesSpecs.MAIN_KEY);
+		}
+		mem.set(HarderBattlesSpecs.MAIN_KEY, true);
+		lastMarkedFleet = fleet;
 
 		TextPanelAPI panel = dialog.getTextPanel();
 		if (panel == null) return;

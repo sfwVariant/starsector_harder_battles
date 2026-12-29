@@ -35,19 +35,25 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * campaign fleet cannot be resolved are also retried on later frames
  * instead of being permanently skipped.
  *
- * Real battles: the enemy fleet's stored specializations are applied to its
- * ships. Simulation battles: fresh rolls are applied, gated on the
- * "apply to sim" debug toggle, since sims bypass CampaignState.startBattle
- * and never get their specializations rolled by the dialogue listener.
+ * Real battles: the "main" enemy fleet's stored specializations are applied to
+ * every enemy fleet's ships, so the player only ever sees one set of bonuses
+ * per battle. The main fleet is the one whose bonuses were last displayed in
+ * dialogue (marked by the dialogue listener, i.e. the fleet that initiated or
+ * joined the battle); if no mark exists, the first enemy fleet in the battle
+ * is used as a fallback. Each enemy fleet still keeps its own stored
+ * specializations for a future battle where it is the main one. Simulation
+ * battles: fresh rolls are applied, gated on the "apply to sim" debug toggle,
+ * since sims bypass CampaignState.startBattle and never get their
+ * specializations rolled by the dialogue listener.
  *
  * With the "apply to player" debug toggle enabled, the player's ships also
- * receive the enemy fleet's bonuses (the simulated roll in sims). The player
- * fleet never gets specializations of its own otherwise.
+ * receive the main enemy fleet's bonuses (the simulated roll in sims). The
+ * player fleet never gets specializations of its own otherwise.
  */
 public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin {
 
 	/** Temporary diagnostic logging; disable once the fix is verified. */
-	private static final boolean DEBUG = true;
+	private static final boolean DEBUG = false;
 
 	private static final Logger LOG = Global.getLogger(HarderBattlesCombatEnginePlugin.class);
 
@@ -59,6 +65,13 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 
 	/** Sims get one fresh roll per battle; reset when the engine changes. */
 	private List<Bonus> simSpecs;
+
+	/**
+	 * The main enemy fleet of the current battle: the fleet whose bonuses were
+	 * last displayed in dialogue, or the first enemy fleet as a fallback.
+	 * Resolved once per battle and applied to every enemy fleet's ships.
+	 */
+	private CampaignFleetAPI mainFleet;
 
 	private boolean loggedFirstAdvance;
 	private boolean loggedNoPlayer;
@@ -82,6 +95,7 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 			lastEngine = engine;
 			processed.clear();
 			simSpecs = null;
+			mainFleet = null;
 			loggedFirstAdvance = false;
 			loggedNoPlayer = false;
 			loggedDiagnostic = false;
@@ -127,6 +141,12 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				}
 				return;
 			}
+			// Resolve the main enemy fleet once per battle. All enemy fleets are
+			// present from the start (none join mid-battle), so the choice is
+			// stable for the whole battle.
+			if (mainFleet == null) {
+				mainFleet = resolveMainFleet(battle, playerFleet);
+			}
 			if (DEBUG && !loggedDiagnostic && !engine.getShips().isEmpty()) {
 				loggedDiagnostic = true;
 				LOG.info("HB diagnostic: ships=" + engine.getShips().size());
@@ -165,18 +185,30 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				if (simSpecs == null) simSpecs = HarderBattlesDebugSnippets.rollForced();
 				specs = simSpecs;
 			} else if (fleet == playerFleet) {
-				// The player receives the enemy fleet's bonuses; wait until the
-				// enemy's specializations are known (retry on later frames).
+				// The player receives the main enemy fleet's bonuses; wait until
+				// they are known (retry on later frames).
 				if (!applyToPlayer) continue;
-				specs = enemySpecs(battle, playerFleet);
+				specs = mainSpecs();
 				if (specs == null) continue;
 			} else {
-				specs = HarderBattlesSpecs.deserialize(
-						fleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
+				// Enemy ship: apply the main fleet's bonuses. The ship's own
+				// fleet keeps its own stored roll for a future battle where it
+				// is the main one; roll one now if it has none yet.
+				if (mainFleet == null) continue; // not resolved yet; retry
+				specs = mainSpecs();
 				if (specs == null) {
+					// Main fleet has no stored roll (e.g. fallback main that was
+					// never interacted with): roll and store one now.
 					specs = HarderBattlesDebugSnippets.rollForced();
-					fleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
+					mainFleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
 							HarderBattlesSpecs.serialize(specs));
+				}
+				if (fleet != mainFleet) {
+					String own = fleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY);
+					if (own == null) {
+						fleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
+								HarderBattlesSpecs.serialize(HarderBattlesDebugSnippets.rollForced()));
+					}
 				}
 			}
 
@@ -188,19 +220,34 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 	}
 
 	/**
-	 * The first enemy fleet's stored specializations in the battle, or null if
-	 * none has been rolled yet. Used to give the player fleet the enemy's
-	 * bonuses when the "apply to player" toggle is enabled.
+	 * The main enemy fleet's stored specializations, or null if the main fleet
+	 * is not resolved yet or has no stored roll. Used for the enemy ships and,
+	 * when the "apply to player" toggle is enabled, for the player fleet.
 	 */
-	private static List<Bonus> enemySpecs(BattleAPI battle, CampaignFleetAPI playerFleet) {
+	private List<Bonus> mainSpecs() {
+		if (mainFleet == null) return null;
+		return HarderBattlesSpecs.deserialize(
+				mainFleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
+	}
+
+	/**
+	 * The main enemy fleet of the battle: the fleet marked by the dialogue
+	 * listener (its bonuses were last displayed in dialogue), or the first
+	 * enemy fleet in the battle as a fallback. Only fleets actually present in
+	 * the battle are considered, so a stale mark on an absent fleet falls
+	 * through to the fallback.
+	 */
+	private static CampaignFleetAPI resolveMainFleet(BattleAPI battle, CampaignFleetAPI playerFleet) {
 		if (battle == null) return null;
+		CampaignFleetAPI fallback = null;
 		for (CampaignFleetAPI fleet : battle.getNonPlayerSide()) {
 			if (fleet == null || fleet == playerFleet) continue;
-			List<Bonus> specs = HarderBattlesSpecs.deserialize(
-					fleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
-			if (specs != null) return specs;
+			if (fleet.getMemoryWithoutUpdate().getBoolean(HarderBattlesSpecs.MAIN_KEY)) {
+				return fleet;
+			}
+			if (fallback == null) fallback = fleet;
 		}
-		return null;
+		return fallback;
 	}
 
 	/** Whether the ship belongs to the player fleet. */
@@ -255,6 +302,11 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				break;
 			case SHIELD_DAMAGE_TAKEN:
 				stats.getShieldDamageTakenMult().modifyMult(id, 1f + pct / 100f); // pct is negative
+				break;
+			case ARMOR_DAMAGE_TAKEN:
+				// Only reduces damage the armor itself takes; the engine compensates the
+				// hull multiplier so hull damage is unchanged.
+				stats.getArmorDamageTakenMult().modifyMult(id, 1f + pct / 100f); // pct is negative
 				break;
 			case HULL:
 				// Keep the stat modifier for consistency, but the live HP pool was already

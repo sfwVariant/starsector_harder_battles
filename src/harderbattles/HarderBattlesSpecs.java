@@ -14,6 +14,8 @@ public final class HarderBattlesSpecs {
 
 	public static final String MOD_ID = "harder_battles";
 	public static final String MEM_KEY = "$hb_specs";
+	/** Set on the fleet whose specializations were last displayed in dialogue; that fleet's bonuses are the "main" ones applied to every enemy fleet in the battle. */
+	public static final String MAIN_KEY = "$hb_main";
 
 	public enum Pool { OFFENSE, DEFENSE, HYBRID }
 
@@ -23,6 +25,7 @@ public final class HarderBattlesSpecs {
 		WEAPON_ROF(Pool.OFFENSE, "Bypassed Weapon Safeties", "Weapon Fire Rate", 15f, 75f),
 
 		SHIELD_DAMAGE_TAKEN(Pool.DEFENSE, "Flexible Shield Deformers", "Damage Taken by Shields", -10f, -50f),
+		ARMOR_DAMAGE_TAKEN(Pool.DEFENSE, "Special Armor Composites", "Damage Taken by Armor", -10f, -50f),
 		HULL(Pool.DEFENSE, "Redundant Hull Sections", "Hull Strength", 20f, 100f),
 
 		FLUX_CAPACITY(Pool.HYBRID, "Extra Capacitor Banks", "Flux Capacity", 20f, 100f),
@@ -44,9 +47,9 @@ public final class HarderBattlesSpecs {
 			this.maxPct = maxPct;
 		}
 
-		/** Magnitude in percent for the given difficulty (1-20), linear interpolation. */
+		/** Magnitude in percent for the given difficulty (1-9), linear interpolation. */
 		public float magnitude(int difficulty) {
-			float d = Math.max(1, Math.min(20, difficulty));
+			float d = Math.max(1, Math.min(9, difficulty));
 			return minPct + (maxPct - minPct) * (d - 1) / 4f;
 		}
 	}
