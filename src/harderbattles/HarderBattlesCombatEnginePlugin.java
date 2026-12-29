@@ -237,7 +237,9 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 			String id = "harderbattles_" + bonus.name().toLowerCase();
 			switch (bonus) {
 			case WEAPON_RANGE:
-				ship.addListener(new WeaponRangeBonusListener(pct / 100f));
+				// Listener percent is applied as (1 + pct/100) by Misc.getAdjustedBaseRange,
+				// so pass the raw percentage, not a fraction.
+				ship.addListener(new WeaponRangeBonusListener(pct));
 				break;
 			case WEAPON_DAMAGE:
 				stats.getBallisticWeaponDamageMult().modifyMult(id, 1f + pct / 100f);
@@ -258,7 +260,12 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				stats.getShieldDamageTakenMult().modifyMult(id, 1f + pct / 100f); // pct is negative
 				break;
 			case HULL:
+				// Keep the stat modifier for consistency, but the live HP pool was already
+				// initialised before this runs, so resize the ship's actual hitpoints too.
 				stats.getHullBonus().modifyPercent(id, pct);
+				float hullMult = 1f + pct / 100f;
+				ship.setMaxHitpoints(ship.getMaxHitpoints() * hullMult);
+				ship.setHitpoints(ship.getHitpoints() * hullMult);
 				break;
 			case FLUX_CAPACITY:
 				stats.getFluxCapacity().modifyPercent(id, pct);
