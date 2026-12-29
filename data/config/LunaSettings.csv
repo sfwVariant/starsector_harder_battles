@@ -1,0 +1,2 @@
+fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
+difficulty,Difficulty,Int,3,,"Strength of enemy fleet specialisations. 1 = weakest, 5 = strongest.",1,5,Harder Battles

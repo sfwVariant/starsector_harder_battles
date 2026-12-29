@@ -1,0 +1,21 @@
+{
+	"id": "harder_battles",
+	"name": "Harder Battles",
+	"author": "Spire",
+	"version": {
+		"major": "1",
+		"minor": "3"
+	},
+	"description": "Game not hard enough? This mod adds three random combat bonuses to every enemy fleet you fight. The strength of the bonuses can be adjusted in the Lunalib mod menu.",
+	"gameVersion": "0.98.5a-RC9",
+	"modPlugin": "harderbattles.HarderBattlesPlugin",
+	"jars": [
+		"jars/HarderBattles.jar"
+	],
+	"dependencies": [
+		{
+			"id": "lunalib",
+			"name": "LunaLib"
+		}
+	]
+}
