@@ -71,6 +71,8 @@ Pretty much all of these are multiplicative with other modifiers. Because the sc
 
 **Note:** damage taken by armor works the same, but it only affects the damage the armor itself takes. The hull receives normal damage, the armor just degrades slower so it keeps protecting the hull for longer.
 
+**Note:** all of these bonuses apply to strikecraft >:)
+
 # Debug Menu
 
 There are a few tools in the debug menu snippets (LunaLib, press F4 in-game). These reset to their defaults when you exit & reopen the game entirely, but they will otherwise persist even when loading a save, so make sure you remember when you've been fiddling with them.
