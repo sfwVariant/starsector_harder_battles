@@ -32,12 +32,22 @@ public class HarderBattlesBattleCreationPlugin implements com.fs.starfarer.api.c
 		// Gate: only battles the player is actually in.
 		if (playerFleet == null || otherFleet == null) return;
 
-		List<Bonus> specs = HarderBattlesSpecs.deserialize(
-				otherFleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
-		if (specs == null) {
+		// Simulation battles are opt-in via the debug snippet; they get fresh
+		// rolls (respecting forced bonuses) instead of persisted fleet memory.
+		boolean sim = engine.isInCampaignSim();
+		if (sim && !HarderBattlesDebugSnippets.isApplyToSim()) return;
+
+		List<Bonus> specs;
+		if (sim) {
 			specs = HarderBattlesDebugSnippets.rollForced();
-			otherFleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
-					HarderBattlesSpecs.serialize(specs));
+		} else {
+			specs = HarderBattlesSpecs.deserialize(
+					otherFleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
+			if (specs == null) {
+				specs = HarderBattlesDebugSnippets.rollForced();
+				otherFleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
+						HarderBattlesSpecs.serialize(specs));
+			}
 		}
 
 		int difficulty = HarderBattlesPlugin.getDifficulty();

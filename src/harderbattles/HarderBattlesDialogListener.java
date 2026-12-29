@@ -1,5 +1,6 @@
 package harderbattles;
 
+import java.awt.Color;
 import java.util.List;
 
 import com.fs.starfarer.api.Global;
@@ -44,7 +45,7 @@ public class HarderBattlesDialogListener extends com.fs.starfarer.api.campaign.B
 		for (Bonus b : specs) {
 			float pct = b.magnitude(difficulty);
 			String sign = pct >= 0 ? "+" : "";
-			panel.addPara("  " + b.flavorName + " - " + b.displayName + " " + sign + (int) Math.round(pct) + "%");
+			panel.addPara("  " + b.flavorName + " - " + b.displayName + " " + sign + (int) Math.round(pct) + "%", null, new Color(0, 200, 0), b.flavorName);
 		}
 	}
 }

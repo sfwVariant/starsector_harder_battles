@@ -21,18 +21,27 @@ import lunalib.lunaDebug.SnippetBuilder;
 
 /**
  * Debug menu (LunaLib, F4) snippets for manipulating fleet specialisations:
- * reroll existing bonuses, and force a specific bonus per pool for all
- * newly rolled bonuses.
+ * reroll existing bonuses, and cycle a forced bonus per pool for all newly
+ * rolled bonuses.
  */
 public final class HarderBattlesDebugSnippets {
 
 	private static final Map<Pool, Bonus> FORCED = new EnumMap<>(Pool.class);
+
+	/** When true, fleet specialisations are also applied to simulation battles. */
+	private static boolean APPLY_TO_SIM = false;
 
 	static {
 		LunaDebug.addSnippet(new RerollBonusesSnippet());
 		LunaDebug.addSnippet(new ForceBonusSnippet(Pool.OFFENSE, "Harder Battles - Force Offensive Bonus"));
 		LunaDebug.addSnippet(new ForceBonusSnippet(Pool.DEFENSE, "Harder Battles - Force Defensive Bonus"));
 		LunaDebug.addSnippet(new ForceBonusSnippet(Pool.HYBRID, "Harder Battles - Force Hybrid Bonus"));
+		LunaDebug.addSnippet(new ApplyToSimBattlesSnippet());
+	}
+
+	/** Whether fleet specialisations should be applied to simulation battles. */
+	public static boolean isApplyToSim() {
+		return APPLY_TO_SIM;
 	}
 
 	/** Registers the snippets with LunaLib; called once from the mod plugin. */
@@ -108,26 +117,17 @@ public final class HarderBattlesDebugSnippets {
 		}
 	}
 
-	/** Forces one bonus (or "none") for a single pool, affecting future rolls. */
-	private static class ForceBonusSnippet extends LunaSnippet {
-		private final Pool pool;
-		private final String title;
-
-		ForceBonusSnippet(Pool pool, String title) {
-			this.pool = pool;
-			this.title = title;
-		}
-
+	/** Toggles whether fleet specialisations are applied to simulation battles. */
+	private static class ApplyToSimBattlesSnippet extends LunaSnippet {
 		@Override
 		public String getName() {
-			return title;
+			return "Harder Battles - Apply to Sim Battles";
 		}
 
 		@Override
 		public String getDescription() {
-			return "Forces a " + pool.name().toLowerCase() + " bonus for all newly rolled fleet "
-					+ "specialisations. Select \"none\" to stop forcing. Use \"Harder Battles - Reroll Fleet Bonuses\" "
-					+ "to apply it to fleets that already have specialisations.";
+			return "When enabled, fleet specialisations (including any forced bonuses) are also "
+					+ "applied to simulation battles. Disabled by default.";
 		}
 
 		@Override
@@ -142,40 +142,80 @@ public final class HarderBattlesDebugSnippets {
 
 		@Override
 		public void addParameters(SnippetBuilder builder) {
-			builder.addStringParameter("Bonus (name or \"none\")", "bonus_" + pool.name().toLowerCase());
+			builder.addBooleanParameter("Apply to sim battles", "apply_to_sim", APPLY_TO_SIM);
 		}
 
 		@Override
 		public void execute(Map<String, Object> parameters, TooltipMakerAPI output) {
-			Object raw = parameters == null ? null : parameters.get("bonus_" + pool.name().toLowerCase());
-			String text = raw == null ? "" : raw.toString().trim();
-			if (text.isEmpty() || text.equalsIgnoreCase("none")) {
+			Object raw = parameters == null ? null : parameters.get("apply_to_sim");
+			APPLY_TO_SIM = raw instanceof Boolean && (Boolean) raw;
+			output.addPara("Harder Battles - Apply to Sim Battles: "
+					+ (APPLY_TO_SIM ? "enabled." : "disabled."), 0f,
+					Misc.getPositiveHighlightColor(), Misc.getPositiveHighlightColor());
+		}
+	}
+
+	/**
+	 * Cycles the forced bonus for a single pool on each click: none, then each
+	 * option in the pool, wrapping back to none. Affects future rolls.
+	 */
+	private static class ForceBonusSnippet extends LunaSnippet {
+		private final Pool pool;
+		private final String title;
+
+		ForceBonusSnippet(Pool pool, String title) {
+			this.pool = pool;
+			this.title = title;
+		}
+
+		private List<Bonus> options() {
+			List<Bonus> out = new ArrayList<>();
+			for (Bonus b : Bonus.values()) {
+				if (b.pool == pool) out.add(b);
+			}
+			return out;
+		}
+
+		@Override
+		public String getName() {
+			return title;
+		}
+
+		@Override
+		public String getDescription() {
+			StringBuilder sb = new StringBuilder("none (random)");
+			for (Bonus b : options()) {
+				sb.append("; ").append(b.flavorName).append(" (").append(b.displayName).append(')');
+			}
+			return "Cycles the forced " + pool.name().toLowerCase() + " bonus for all newly rolled "
+					+ "fleet specialisations: each click advances to the next option, wrapping back "
+					+ "to none. Use \"Harder Battles - Reroll Fleet Bonuses\" to apply it to fleets "
+					+ "that already have specialisations.\nOptions: " + sb + ".";
+		}
+
+		@Override
+		public String getModId() {
+			return HarderBattlesSpecs.MOD_ID;
+		}
+
+		@Override
+		public List<String> getTags() {
+			return Arrays.asList(SnippetTags.Debug.toString());
+		}
+
+		@Override
+		public void execute(Map<String, Object> parameters, TooltipMakerAPI output) {
+			List<Bonus> options = options();
+			Bonus current = getForced(pool);
+			int idx = current == null ? -1 : options.indexOf(current);
+			int next = idx + 1;
+			if (next >= options.size()) {
 				FORCED.remove(pool);
 				output.addPara(title + ": now forcing none.", 0f,
 						Misc.getPositiveHighlightColor(), Misc.getPositiveHighlightColor());
 				return;
 			}
-			Bonus match = null;
-			for (Bonus b : Bonus.values()) {
-				if (b.pool != pool) continue;
-				if (b.name().equalsIgnoreCase(text) || b.flavorName.equalsIgnoreCase(text)
-						|| b.displayName.equalsIgnoreCase(text)) {
-					match = b;
-					break;
-				}
-			}
-			if (match == null) {
-				StringBuilder sb = new StringBuilder();
-				for (Bonus b : Bonus.values()) {
-					if (b.pool != pool) continue;
-					if (sb.length() > 0) sb.append(", ");
-					sb.append(b.flavorName);
-				}
-				output.addPara("Unknown " + pool.name().toLowerCase() + " bonus: \"" + text
-						+ "\". Options: " + sb + " (or \"none\").", 0f,
-						Misc.getNegativeHighlightColor(), Misc.getNegativeHighlightColor());
-				return;
-			}
+			Bonus match = options.get(next);
 			FORCED.put(pool, match);
 			output.addPara(title + ": now forcing " + describe(match) + ".", 0f,
 					Misc.getPositiveHighlightColor(), Misc.getPositiveHighlightColor());

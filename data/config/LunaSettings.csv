@@ -1,2 +1,20 @@
 fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
-difficulty,Difficulty,Int,3,,"Strength of enemy fleet specialisations. 1 = weakest, 5 = strongest.",1,5,Harder Battles
+difficulty,Difficulty,Int,1,,"Strength of enemy fleet specialisations. 1 = weakest, 5 = strongest.",1,5,Harder Battles
+specialisations_info,Fleet Specialisations,Text,"Every enemy fleet gains one random specialisation from each category. Values below are for the current difficulty (1).
+
+[Offence]
+Siege Package: +10% Weapon Range
+Volatile Munitions: +10% Weapon Damage
+Bypassed Weapon Safeties: +15% Weapon Fire Rate
+
+[Defence]
+Special Armor Composites: +20% Total Armor
+Flexible Shield Deformers: -10% Damage Taken by Shields
+Redundant Hull Sections: +20% Total Hull
+
+[Hybrid]
+Extra Capacitor Banks: +20% Flux Capacity
+Active Flux Dispersers: +20% Flux Dissipation
+Custom Engine Tuning: +10% Maximum Speed
+Extra Maneuvering Thrusters: +20% Maneuverability
+",,,,Harder Battles

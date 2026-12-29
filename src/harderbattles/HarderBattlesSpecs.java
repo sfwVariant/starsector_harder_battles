@@ -26,9 +26,9 @@ public final class HarderBattlesSpecs {
 		SHIELD_DAMAGE_TAKEN(Pool.DEFENSE, "Flexible Shield Deformers", "Damage Taken by Shields", -10f, -50f),
 		HULL(Pool.DEFENSE, "Redundant Hull Sections", "Total Hull", 20f, 100f),
 
-		FLUX_CAPACITY(Pool.HYBRID, "Heavy Capacitors", "Flux Capacity", 20f, 100f),
-		FLUX_DISSIPATION(Pool.HYBRID, "Cool Running", "Flux Dissipation", 20f, 100f),
-		MAX_SPEED(Pool.HYBRID, "Engine Tuning", "Maximum Speed", 10f, 50f),
+		FLUX_CAPACITY(Pool.HYBRID, "Extra Capacitor Banks", "Flux Capacity", 20f, 100f),
+		FLUX_DISSIPATION(Pool.HYBRID, "Active Flux Dispersers", "Flux Dissipation", 20f, 100f),
+		MAX_SPEED(Pool.HYBRID, "Custom Engine Tuning", "Maximum Speed", 10f, 50f),
 		MANEUVERABILITY(Pool.HYBRID, "Extra Maneuvering Thrusters", "Maneuverability", 20f, 100f);
 
 		public final Pool pool;
