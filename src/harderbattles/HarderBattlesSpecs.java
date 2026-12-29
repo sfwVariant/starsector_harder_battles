@@ -45,9 +45,9 @@ public final class HarderBattlesSpecs {
 			this.maxPct = maxPct;
 		}
 
-		/** Magnitude in percent for the given difficulty (1-5), linear interpolation. */
+		/** Magnitude in percent for the given difficulty (1-20), linear interpolation. */
 		public float magnitude(int difficulty) {
-			float d = Math.max(1, Math.min(5, difficulty));
+			float d = Math.max(1, Math.min(20, difficulty));
 			return minPct + (maxPct - minPct) * (d - 1) / 4f;
 		}
 	}

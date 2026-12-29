@@ -45,7 +45,7 @@ public class HarderBattlesDialogListener extends com.fs.starfarer.api.campaign.B
 		for (Bonus b : specs) {
 			float pct = b.magnitude(difficulty);
 			String sign = pct >= 0 ? "+" : "";
-			panel.addPara("  " + b.flavorName + " - " + b.displayName + " " + sign + (int) Math.round(pct) + "%", null, new Color(0, 200, 0), b.flavorName);
+			panel.addPara("  " + b.flavorName + " - " + b.displayName + " " + sign + (int) Math.round(pct) + "%%", null, new Color(0, 200, 0), b.flavorName);
 		}
 	}
 }

@@ -28,7 +28,7 @@ public final class HarderBattlesInfoText {
 				if (b.pool != pool) continue;
 				float pct = b.magnitude(difficulty);
 				sb.append(b.flavorName).append(": ")
-						.append(pct >= 0 ? "+" : "").append(Math.round(pct)).append("% ")
+						.append(pct >= 0 ? "+" : "").append(Math.round(pct)).append("%% ")
 						.append(b.displayName).append('\n');
 			}
 		}
