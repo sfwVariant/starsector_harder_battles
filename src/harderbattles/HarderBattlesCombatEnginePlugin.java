@@ -7,6 +7,7 @@ import java.util.Set;
 import org.apache.log4j.Logger;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
@@ -28,9 +29,11 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * before ships have spawned, so getShips() is empty there. Each ship is
  * processed once per battle (tracked in {@code processed}); ships that
  * deploy later — including reinforcements — are picked up on subsequent
- * frames. In real battles nothing is applied until a player-fleet ship is
- * present, so enemy ships that spawn before the player are retried rather
- * than skipped.
+ * frames. In real battles nothing is applied until the battle reports the
+ * player as involved (BattleAPI.isPlayerInvolved), so enemy ships that
+ * spawn before the player are retried rather than skipped. Ships whose
+ * campaign fleet cannot be resolved are also retried on later frames
+ * instead of being permanently skipped.
  *
  * Real battles: the enemy fleet's stored specialisations are applied to its
  * ships. Simulation battles: fresh rolls are applied, gated on the
@@ -47,13 +50,16 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 	/** Ships already boosted in the current battle. */
 	private final Set<ShipAPI> processed = new HashSet<>();
 
-	/** Ships skipped because no campaign fleet could be resolved. */
-	private final Set<ShipAPI> skipped = new HashSet<>();
-
 	/** The engine the current battle state belongs to; used to reset. */
 	private CombatEngineAPI lastEngine;
 
+	/** Sims get one fresh roll per battle; reset when the engine changes. */
+	private List<Bonus> simSpecs;
+
 	private boolean loggedFirstAdvance;
+	private boolean loggedNoPlayer;
+	private boolean loggedDiagnostic;
+	private long lastUnresolvedLog;
 
 	@Override
 	public void init(CombatEngineAPI engine) {
@@ -71,8 +77,11 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 		if (engine != lastEngine || engine.isCombatOver()) {
 			lastEngine = engine;
 			processed.clear();
-			skipped.clear();
+			simSpecs = null;
 			loggedFirstAdvance = false;
+			loggedNoPlayer = false;
+			loggedDiagnostic = false;
+			lastUnresolvedLog = 0;
 		}
 
 		if (DEBUG && !loggedFirstAdvance) {
@@ -88,29 +97,58 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 		CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
 
 		// Real battles only apply when the player is actually in it. The
-		// player's ships may deploy later than the enemy's, so don't give up
-		// until a player ship shows up.
+		// battle object knows this from the start, so enemy bonuses aren't
+		// delayed until the first player ship deploys.
+		BattleAPI battle = null;
 		boolean playerPresent = false;
 		if (!sim) {
-			for (ShipAPI ship : engine.getShips()) {
-				if (isPlayerShip(ship, playerFleet)) {
-					playerPresent = true;
-					break;
+			if (playerFleet != null) battle = playerFleet.getBattle();
+			if (battle != null) {
+				playerPresent = battle.isPlayerInvolved();
+			} else {
+				// No battle object available: fall back to checking ships.
+				for (ShipAPI ship : engine.getShips()) {
+					if (isPlayerShip(ship, playerFleet)) {
+						playerPresent = true;
+						break;
+					}
 				}
 			}
-			if (!playerPresent) return;
+			if (!playerPresent) {
+				if (DEBUG && !loggedNoPlayer) {
+					loggedNoPlayer = true;
+					LOG.info("HarderBattles: player not involved in this battle; skipping application");
+				}
+				return;
+			}
+			if (DEBUG && !loggedDiagnostic && !engine.getShips().isEmpty()) {
+				loggedDiagnostic = true;
+				LOG.info("HB diagnostic: ships=" + engine.getShips().size());
+				for (ShipAPI ship : engine.getShips()) {
+					CampaignFleetAPI fleet = resolveFleet(ship, battle);
+					LOG.info("HB ship: owner=" + ship.getOwner()
+							+ ", originalOwner=" + ship.getOriginalOwner()
+							+ ", fleetMember=" + ship.getFleetMember()
+							+ ", resolvedFleet=" + (fleet == null ? "null" : fleet.getId())
+							+ ", playerMatch=" + (fleet != null && fleet == playerFleet));
+				}
+			}
 		}
 
-		List<Bonus> simSpecs = null; // sims get one fresh roll per battle
 		for (ShipAPI ship : engine.getShips()) {
-			if (ship == null || processed.contains(ship) || skipped.contains(ship)) continue;
+			if (ship == null || processed.contains(ship)) continue;
 
-			CampaignFleetAPI fleet = resolveFleet(ship);
+			CampaignFleetAPI fleet = resolveFleet(ship, battle);
 			if (fleet == null) {
-				// Detached members with no campaign fleet data: skip, as the
-				// original init()-based code did.
-				skipped.add(ship);
-				if (DEBUG) LOG.info("HarderBattles: skipped " + ship + " (no fleet data)");
+				// Fleet data may not be available yet (ship just deployed);
+				// retry on subsequent frames instead of skipping permanently.
+				if (DEBUG) {
+					long now = System.currentTimeMillis();
+					if (now - lastUnresolvedLog > 1000) {
+						lastUnresolvedLog = now;
+						LOG.info("HarderBattles: " + ship + " has no resolvable campaign fleet yet; will retry");
+					}
+				}
 				continue;
 			}
 			if (fleet == playerFleet) continue;
@@ -139,15 +177,27 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 	/** Whether the ship belongs to the player fleet. */
 	private static boolean isPlayerShip(ShipAPI ship, CampaignFleetAPI playerFleet) {
 		if (ship == null) return false;
-		CampaignFleetAPI fleet = resolveFleet(ship);
+		// Combat owner 0 is the player side.
+		if (ship.getOriginalOwner() == 0) return true;
+		CampaignFleetAPI fleet = resolveFleet(ship, null);
 		return fleet != null && fleet == playerFleet;
 	}
 
-	/** The ship's campaign fleet, or null if it has no fleet data. */
-	private static CampaignFleetAPI resolveFleet(ShipAPI ship) {
+	/**
+	 * The ship's originating campaign fleet, or null if it has no fleet data.
+	 * Prefers BattleAPI.getSourceFleet(), which maps a fleet member back to
+	 * its campaign fleet even when fleets were combined for combat; falls
+	 * back to the member's own fleet data.
+	 */
+	private static CampaignFleetAPI resolveFleet(ShipAPI ship, BattleAPI battle) {
 		FleetMemberAPI member = ship.getFleetMember();
-		if (member == null || member.getFleetData() == null) return null;
-		return member.getFleetData().getFleet();
+		if (member == null) return null;
+		if (battle != null) {
+			CampaignFleetAPI src = battle.getSourceFleet(member);
+			if (src != null) return src;
+		}
+		if (member.getFleetData() != null) return member.getFleetData().getFleet();
+		return null;
 	}
 
 	/** Applies the specialisations to a single ship. */
