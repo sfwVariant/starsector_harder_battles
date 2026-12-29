@@ -46,6 +46,8 @@ Each enemy fleet gets one bonus from each of the three pools, for a total of thr
 
 Pretty much all of these are multiplicative with other modifiers. Because the scaling is linear it very importantly means the jumps in difficulty are higher the higher you set the difficulty, e.g. going from 50% shield damage reduction to 60% (difficulty 5 to 6) is a lot bigger than going from 0% to 10% (difficulty 1 to 2).
 
+The reason these are grouped into categories is to prevent getting ridiculous combinations like *more damage, more range & more fire rate* at the same time.
+
 **I have not tested above difficulty 5, and not even Ludd can help you at difficulty 9. You've been warned.**
 
 ### Offensive
