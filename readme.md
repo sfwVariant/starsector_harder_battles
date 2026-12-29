@@ -1,6 +1,6 @@
 # Harder Battles
 
-Game not hard enough? Go fuck yourself with this mod.
+Game too easy? Make game hard instead.
 
 No longer feel bad for using OP ships. No longer feel like you don't need to use command points. No longer alt-tab while your fleet destroys 2600 deployment points of highly legal™ Persean League trade embargo ships without you.
 
