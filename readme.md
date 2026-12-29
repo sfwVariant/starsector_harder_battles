@@ -98,9 +98,9 @@ Lunalib
 
 # AI Usage Disclaimer
 
-This was pretty much vibe coded. I do know what I'm doing & the mod is pretty simple, but all the code is AI written so be prepared to throw up if you read the code itself. May Ludd forgive me for my transgressions.
+This was pretty much vibe coded. I do know what I'm doing & the mod is pretty simple, but all the code is AI written so be prepared to throw up if you read it. May Ludd forgive me for my transgressions.
 
-All the non-code stuff was written by a human, not that there's much of it. This page, the mod description and the in-game text was written by dumb human (me, I'm dumb human).
+All the non-code stuff - this page, the mod description and the in-game text - was written by dumb human (me, I'm dumb human).
 
 # Performance
 
