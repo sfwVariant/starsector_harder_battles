@@ -1,7 +1,9 @@
 package harderbattles;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.log4j.Logger;
@@ -32,8 +34,10 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * frames. In real battles nothing is applied until the battle reports the
  * player as involved (BattleAPI.isPlayerInvolved), so enemy ships that
  * spawn before the player are retried rather than skipped. Ships whose
- * campaign fleet cannot be resolved are also retried on later frames
- * instead of being permanently skipped.
+ * campaign fleet cannot be resolved are retried for a few seconds before
+ * being given up on. The ship scan itself runs on a fixed interval rather
+ * than every frame; the first scan after a new engine appears runs
+ * immediately so initial deployments are handled promptly.
  *
  * Real battles: the "main" enemy fleet's stored specializations are applied to
  * every enemy fleet's ships, so the player only ever sees one set of bonuses
@@ -67,6 +71,36 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 	private List<Bonus> simSpecs;
 
 	/**
+	 * The main enemy fleet's stored specializations, deserialized once per
+	 * battle instead of once per ship.
+	 */
+	private List<Bonus> mainSpecsCache;
+
+	/** When each not-yet-resolved ship first failed fleet resolution. */
+	private final Map<ShipAPI, Long> unresolvedSince = new HashMap<>();
+
+	/** Player ships deliberately excluded because "apply to player" is off. */
+	private final Set<ShipAPI> playerExcluded = new HashSet<>();
+
+	/** The applyToPlayer value the exclusions above were made with. */
+	private boolean playerExcludedWithToggle;
+
+	/** Enemy fleets whose own stored specializations have been checked. */
+	private final Set<CampaignFleetAPI> ownSpecsChecked = new HashSet<>();
+
+	/** Cached difficulty; fetched lazily on first application, -1 = unset. */
+	private int difficulty = -1;
+
+	/** How often the ship scan runs once the first scan has happened. */
+	private static final long SCAN_INTERVAL_MS = 200;
+
+	/** How long a ship may fail fleet resolution before being given up on. */
+	private static final long UNRESOLVED_TIMEOUT_MS = 5000;
+
+	private long lastScanTime;
+	private boolean scannedOnce;
+
+	/**
 	 * The main enemy fleet of the current battle: the fleet whose bonuses were
 	 * last displayed in dialogue, or the first enemy fleet as a fallback.
 	 * Resolved once per battle and applied to every enemy fleet's ships.
@@ -89,18 +123,37 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 		if (engine == null) return;
 
 		// The plugin instance is reused across battles (registered once in
-		// the mod plugin), so reset per-battle state when the engine changes
-		// or a battle ends.
-		if (engine != lastEngine || engine.isCombatOver()) {
+		// the mod plugin), so reset per-battle state when the engine changes.
+		// Combat-over is handled separately: resetting on it would wipe the
+		// state while the engine is still winding down and risk reapplying
+		// bonuses to already-processed ships.
+		if (engine != lastEngine) {
 			lastEngine = engine;
 			processed.clear();
 			simSpecs = null;
+			mainSpecsCache = null;
 			mainFleet = null;
+			unresolvedSince.clear();
+			playerExcluded.clear();
+			playerExcludedWithToggle = false;
+			ownSpecsChecked.clear();
+			difficulty = -1;
+			lastScanTime = 0;
+			scannedOnce = false;
 			loggedFirstAdvance = false;
 			loggedNoPlayer = false;
 			loggedDiagnostic = false;
 			lastUnresolvedLog = 0;
 		}
+		if (engine.isCombatOver()) return;
+
+		// The scan only needs to react to new deployments, so run it on a
+		// fixed interval instead of every frame. The first scan after a new
+		// engine appears runs immediately.
+		long now = System.currentTimeMillis();
+		if (scannedOnce && now - lastScanTime < SCAN_INTERVAL_MS) return;
+		lastScanTime = now;
+		scannedOnce = true;
 
 		if (DEBUG && !loggedFirstAdvance) {
 			loggedFirstAdvance = true;
@@ -113,7 +166,13 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 
 		boolean applyToPlayer = HarderBattlesDebugSnippets.isApplyToPlayer();
 
-		int difficulty = HarderBattlesPlugin.getDifficulty();
+		// If the debug toggle flipped since the last scan, previously excluded
+		// player ships become eligible again.
+		if (!playerExcluded.isEmpty() && playerExcludedWithToggle != applyToPlayer) {
+			playerExcluded.clear();
+			playerExcludedWithToggle = applyToPlayer;
+		}
+
 		CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
 
 		// Real battles only apply when the player is actually in it. The
@@ -162,18 +221,23 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 		}
 
 		for (ShipAPI ship : engine.getShips()) {
-			if (ship == null || processed.contains(ship)) continue;
+			if (ship == null || processed.contains(ship) || playerExcluded.contains(ship)) continue;
 
 			CampaignFleetAPI fleet = resolveFleet(ship, battle);
 			if (fleet == null) {
 				// Fleet data may not be available yet (ship just deployed);
-				// retry on subsequent frames instead of skipping permanently.
-				if (DEBUG) {
-					long now = System.currentTimeMillis();
-					if (now - lastUnresolvedLog > 1000) {
-						lastUnresolvedLog = now;
-						LOG.info("HarderBattles: " + ship + " has no resolvable campaign fleet yet; will retry");
-					}
+				// retry on later scans, but give up after a few seconds so
+				// permanently unresolvable entities (fighters, modded ships)
+				// aren't retried for the whole battle.
+				Long first = unresolvedSince.get(ship);
+				if (first == null) {
+					unresolvedSince.put(ship, now);
+				} else if (now - first > UNRESOLVED_TIMEOUT_MS) {
+					processed.add(ship); // never resolves; stop checking
+				}
+				if (DEBUG && now - lastUnresolvedLog > 1000) {
+					lastUnresolvedLog = now;
+					LOG.info("HarderBattles: " + ship + " has no resolvable campaign fleet yet; will retry");
 				}
 				continue;
 			}
@@ -181,13 +245,21 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 			if (sim) {
 				// Player ships only get the simulated bonuses when the
 				// "apply to player" toggle is enabled.
-				if (fleet == playerFleet && !applyToPlayer) continue;
+				if (fleet == playerFleet && !applyToPlayer) {
+					playerExcluded.add(ship);
+					playerExcludedWithToggle = applyToPlayer;
+					continue;
+				}
 				if (simSpecs == null) simSpecs = HarderBattlesDebugSnippets.rollForced();
 				specs = simSpecs;
 			} else if (fleet == playerFleet) {
 				// The player receives the main enemy fleet's bonuses; wait until
-				// they are known (retry on later frames).
-				if (!applyToPlayer) continue;
+				// they are known (retry on later scans).
+				if (!applyToPlayer) {
+					playerExcluded.add(ship);
+					playerExcludedWithToggle = applyToPlayer;
+					continue;
+				}
 				specs = mainSpecs();
 				if (specs == null) continue;
 			} else {
@@ -200,10 +272,11 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 					// Main fleet has no stored roll (e.g. fallback main that was
 					// never interacted with): roll and store one now.
 					specs = HarderBattlesDebugSnippets.rollForced();
+					mainSpecsCache = specs;
 					mainFleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
 							HarderBattlesSpecs.serialize(specs));
 				}
-				if (fleet != mainFleet) {
+				if (fleet != mainFleet && ownSpecsChecked.add(fleet)) {
 					String own = fleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY);
 					if (own == null) {
 						fleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
@@ -212,6 +285,7 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				}
 			}
 
+			if (difficulty < 0) difficulty = HarderBattlesPlugin.getDifficulty();
 			apply(ship, specs, difficulty);
 			processed.add(ship);
 			if (DEBUG) LOG.info("HarderBattles: applied " + HarderBattlesSpecs.serialize(specs)
@@ -226,8 +300,11 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 	 */
 	private List<Bonus> mainSpecs() {
 		if (mainFleet == null) return null;
-		return HarderBattlesSpecs.deserialize(
-				mainFleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
+		if (mainSpecsCache == null) {
+			mainSpecsCache = HarderBattlesSpecs.deserialize(
+					mainFleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
+		}
+		return mainSpecsCache;
 	}
 
 	/**

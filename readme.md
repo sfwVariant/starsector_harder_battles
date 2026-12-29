@@ -2,20 +2,25 @@
 
 Game not hard enough? Go fuck yourself with this mod.
 
+No longer feel bad for using OP ships. No longer feel like you don't need to use command points. No longer alt-tab while your fleet destroys 2600 deployment points of highly legal™ Persean League trade embargo ships without you.
+
 # Description
 
 All opposing fleets gain three *fleet specializations* which grant fleet-wide combat bonuses; one offensive, one defensive, and one hybrid. These are chosen randomly from a pool for each, and can make some *very* punishing combinations for certain fleet compositions. There is a difficulty selector (Lunalib) that ranges from 1 to 9, which determines the strength of these bonuses.
 
-Set it to around ~2 if you want a modest difficulty increase. Set it to 5 if you're *very* confident, but don't complain to me if you roll a remnant fleet with increased fire rate + reduced shield damage + increased max speed. I've been playing on 5 just fine (and I don't use OP ships), but I do occasionally run into a fleet composition that rocks my world and sends me back to the stone age.
+Set it to around ~2 if you want a modest difficulty increase. Set it to 5 if you're *very* confident, but don't complain to me if you roll a remnant fleet with increased fire rate + reduced shield damage + increased max speed. I've personally been playing on 4 just fine (and I don't use OP ships), but I do occasionally run into a fleet composition that rocks my world and sends me back to the stone age.
+
+I don't recommend going higher than 5 unless you're a psychopath or you're using OP ships. Or both.
+
+Screenshot: example of **difficulty 5** specialisations
 
 ![Example difficulty 5 fleet specialisations](screenshot_difficulty_5.jpg)
 
 ## When & how?
 
 - The bonuses only apply to battles you're participating in, and only for your enemies
-- Fleets remember their bonuses if they get attacked again later
+- Fleets remember their specializations if they get attacked again later
 - Fleets roll their specializations when you interact with them for the first time, which means you can savescum if you want
-- The specializations persist between saves
 - If you change the difficulty in the mod settings menu (F3 by default) it will update immediately, you don't need to quit/reload
   - The default is difficulty 1, which is pretty mild but still noticeable
 - There are a few debug options that allow you to do more stuff, mainly for testing (section on that below)
@@ -26,13 +31,17 @@ When multiple enemy fleets are in a battle, all of them get the **same** three f
 
 So, keep that in mind: the fleet you're initiating combat with determines the bonuses that all enemy ships get.
 
+## Save-safe?
+
+Yes, you can add or remove it from games in progress.
+
 # Fleet Specialisations
 
 Each enemy fleet gets one bonus from each of the three pools, for a total of three bonuses. The numbers below show what the bonus is per difficulty level. It's a linear scale, so a bonus of 10% at difficulty 1 becomes 30% at difficulty 3 or 90% at difficulty 9.
 
-Pretty much all of these are multiplicative with other modifiers. Also, very importantly, because these scale linearly the jump in difficulty is higher the higher you go. Like going from 50% shield damage reduction to 60% is a lot bigger than going from 0% to 10%.
+Pretty much all of these are multiplicative with other modifiers. Because the scaling is linear it very importantly means the jumps in difficulty are higher the higher you set the difficulty, e.g. going from 50% shield damage reduction to 60% (difficulty 5 to 6) is a lot bigger than going from 0% to 10% (difficulty 1 to 2).
 
-**I have not tested above difficulty 5. Not even god can help you at difficulty 9. You've been warned.**
+**I have not tested above difficulty 5, and not even Ludd can help you at difficulty 9. You've been warned.**
 
 ### Offensive
 
@@ -46,16 +55,16 @@ Pretty much all of these are multiplicative with other modifiers. Also, very imp
 - **Special Armor Composites:** Damage Taken by Armor -10% per level
 - **Redundant Hull Sections:** Hull Strength +20% per level
 
-Note: damage taken by shields is multiplicative with all other bonuses; if a ship has a 0.4 flux ratio and this mod gives them 50% reduced shield damage, they will effectively build 0.2 flux per damage taken.
-
-Note: damage taken by armor works the same, but it only affects the damage the armor itself takes. The hull receives normal damage, the armor just degrades slower so it keeps protecting the hull for longer.
-
 ### Hybrid
 
 - **Extra Capacitor Banks:** Flux Capacity +20% per level
 - **Active Flux Dispersers:** Flux Dissipation +20% per level
 - **Custom Engine Tuning:** Max Engine Speed +10% per level
 - **Extra Maneuvering Thrusters:** Maneuverability +20% per level
+
+**Note:** damage taken by shields is multiplicative with all other bonuses; if a ship has a 0.6 flux ratio and this mod gives them 50% reduced shield damage, they will effectively build 0.3 flux per damage taken.
+
+**Note:** damage taken by armor works the same, but it only affects the damage the armor itself takes. The hull receives normal damage, the armor just degrades slower so it keeps protecting the hull for longer.
 
 # Debug Menu
 
@@ -89,3 +98,7 @@ All the non-code stuff was written by a human, not that there's much of it. This
 # Compatibility
 
 Should be compatible with pretty much anything, it's designed to be simple and play nice with other mods. Let me know if it isn't.
+
+# License
+
+MIT
