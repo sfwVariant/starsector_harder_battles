@@ -3,6 +3,7 @@ package harderbattles;
 import java.awt.Color;
 import java.util.List;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
@@ -47,7 +48,8 @@ public class HarderBattlesDialogListener extends com.fs.starfarer.api.campaign.B
 	private static CampaignFleetAPI lastMarkedFleet;
 
 	public HarderBattlesDialogListener() {
-		super(true);
+		super(false);
+		Global.getSector().addTransientListener(this);
 	}
 
 	@Override

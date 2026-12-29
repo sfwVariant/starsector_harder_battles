@@ -28,7 +28,7 @@ So, keep that in mind: the fleet you're initiating combat with determines the bo
 
 # Fleet Specialisations
 
-Each enemy fleet gets one bonus from each of the three pools, for a total of three bonuses. The two numbers show what the bonus is at difficulties 1 vs 5. It's a linear scale, so a bonus of 10% at difficulty 1 becomes 30% at difficulty 3 or 90% at difficulty 9.
+Each enemy fleet gets one bonus from each of the three pools, for a total of three bonuses. The numbers below show what the bonus is per difficulty level. It's a linear scale, so a bonus of 10% at difficulty 1 becomes 30% at difficulty 3 or 90% at difficulty 9.
 
 Pretty much all of these are multiplicative with other modifiers. Also, very importantly, because these scale linearly the jump in difficulty is higher the higher you go. Like going from 50% shield damage reduction to 60% is a lot bigger than going from 0% to 10%.
 
@@ -36,15 +36,15 @@ Pretty much all of these are multiplicative with other modifiers. Also, very imp
 
 ### Offensive
 
-- **Siege Package:** Weapon Range +10%  (50% at diff 5)
-- **Volatile Munitions:** Weapon Damage +10%  (+50% at diff 5)
-- **Bypassed Weapon Safeties:** Weapon Fire Rate +15%  (+75% at diff 5)
+- **Siege Package:** Weapon Range +10% per level
+- **Volatile Munitions:** Weapon Damage +10% per level
+- **Bypassed Weapon Safeties:** Weapon Fire Rate +15% per level
 
 ### Defensive
 
-- **Flexible Shield Deformers:** Damage Taken by Shields -10%  (-50% at diff 5)
-- **Special Armor Composites:** Damage Taken by Armor -10%  (-50% at diff 5)
-- **Redundant Hull Sections:** Hull Strength +20%  (+100% at diff 5)
+- **Flexible Shield Deformers:** Damage Taken by Shields -10% per level
+- **Special Armor Composites:** Damage Taken by Armor -10% per level
+- **Redundant Hull Sections:** Hull Strength +20% per level
 
 Note: damage taken by shields is multiplicative with all other bonuses; if a ship has a 0.4 flux ratio and this mod gives them 50% reduced shield damage, they will effectively build 0.2 flux per damage taken.
 
@@ -52,10 +52,10 @@ Note: damage taken by armor works the same, but it only affects the damage the a
 
 ### Hybrid
 
-- **Extra Capacitor Banks:** Flux Capacity +20%  (+100% at diff 5)
-- **Active Flux Dispersers:** Flux Dissipation +20%  (+100% at diff 5)
-- **Custom Engine Tuning:** Max Engine Speed +10%  (+50% at diff 5)
-- **Extra Maneuvering Thrusters:** Maneuverability +20%  (+100% at diff 5)
+- **Extra Capacitor Banks:** Flux Capacity +20% per level
+- **Active Flux Dispersers:** Flux Dissipation +20% per level
+- **Custom Engine Tuning:** Max Engine Speed +10% per level
+- **Extra Maneuvering Thrusters:** Maneuverability +20% per level
 
 # Debug Menu
 
@@ -68,7 +68,7 @@ There are a few tools in the debug menu snippets (LunaLib, press F4 in-game). Th
 5. **Apply to Sim Battles** - this makes fleet bonuses apply to simulator battles. Normally they do not. They use the same settings as above, so they're random if you haven't picked any forced bonuses.
 6. **Apply to Player** - this makes the enemy's bonuses also apply to your ships. This is particularly useful for testing things in the simulator.
 
-You have to press "reroll bonuses" to apply the forced bonuses to existing fleets, otherwise only new rolls will get them.
+You have to press "reroll bonuses" to apply the forced specializations to fleets that already have them, it only applies to new rolls.
 
 # Future Plans
 
@@ -80,11 +80,11 @@ I do plan to add a function that checks the fleet's composition first so it can 
 
 Lunalib
 
-# AI Disclaimer
+# AI Usage Disclaimer
 
-This was pretty much vibe coded. I do know what I'm doing & the mod is pretty simple, but all the code is AI written so be prepared to throw up if you read the code itself.
+This was pretty much vibe coded. I do know what I'm doing & the mod is pretty simple, but all the code is AI written so be prepared to throw up if you read the code itself. May Ludd forgive me for my transgressions.
 
-None of the other text was written by AI though. Not that there's much of it. This page, the mod description and all the in-game text was written by dumb human (me, I'm dumb human).
+All the non-code stuff was written by a human, not that there's much of it. This page, the mod description and the in-game text was written by dumb human (me, I'm dumb human).
 
 # Compatibility
 
