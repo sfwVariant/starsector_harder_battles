@@ -4,15 +4,19 @@ Game not hard enough? Go fuck yourself with this mod.
 
 No longer feel bad for using OP ships. No longer feel like you don't need to use command points. No longer alt-tab while your fleet destroys 2600 deployment points of highly legal™ Persean League trade embargo ships without you.
 
+> As you know, our blockade is perfectly legal.
+
+- *Nute Gunray, Kazeron Gen*
+
 # Description
 
-All opposing fleets gain three *fleet specializations* which grant fleet-wide combat bonuses; one offensive, one defensive, and one hybrid. These are chosen randomly from a pool for each, and can make some *very* punishing combinations for certain fleet compositions. There is a difficulty selector (Lunalib) that ranges from 1 to 9, which determines the strength of these bonuses.
+A lightweight mod that gives all opposing fleets three *fleet specializations* which grant fleet-wide combat bonuses; one offensive, one defensive, and one hybrid. These are chosen randomly from a pool for each, and can make some *very* punishing combinations for certain fleet compositions. There is a difficulty selector (Lunalib) that ranges from 1 to 9, which determines the strength of these bonuses.
 
 Set it to around ~2 if you want a modest difficulty increase. Set it to 5 if you're *very* confident, but don't complain to me if you roll a remnant fleet with increased fire rate + reduced shield damage + increased max speed. I've personally been playing on 4 just fine (and I don't use OP ships), but I do occasionally run into a fleet composition that rocks my world and sends me back to the stone age.
 
 I don't recommend going higher than 5 unless you're a psychopath or you're using OP ships. Or both.
 
-Screenshot: example of **difficulty 5** specialisations
+Screenshot: example of **difficulty 5** (VERY HARD) specialisations
 
 ![Example difficulty 5 fleet specialisations](screenshot_difficulty_5.jpg)
 
@@ -24,12 +28,13 @@ Screenshot: example of **difficulty 5** specialisations
 - If you change the difficulty in the mod settings menu (F3 by default) it will update immediately, you don't need to quit/reload
   - The default is difficulty 1, which is pretty mild but still noticeable
 - There are a few debug options that allow you to do more stuff, mainly for testing (section on that below)
+- Unlikely to break from game updates or other mods due to simplicity
 
 ## Multiple Fleets?
 
 When multiple enemy fleets are in a battle, all of them get the **same** three fleet specialisations that were listed in the pre-battle dialogue, which are the ones from the "main" fleet. This was done intentionally because it's very confusing to keep track of 2+ different sets of fleet bonuses in a single battle.
 
-So, keep that in mind: the fleet you're initiating combat with determines the bonuses that all enemy ships get.
+So, keep that in mind: the fleet you're initiating combat with determines the bonuses that *all* enemy ships get.
 
 ## Save-safe?
 
@@ -94,6 +99,10 @@ Lunalib
 This was pretty much vibe coded. I do know what I'm doing & the mod is pretty simple, but all the code is AI written so be prepared to throw up if you read the code itself. May Ludd forgive me for my transgressions.
 
 All the non-code stuff was written by a human, not that there's much of it. This page, the mod description and the in-game text was written by dumb human (me, I'm dumb human).
+
+# Performance
+
+I did my best to make sure it's not doing anything silly. In battle it checks 4 times per second for *new* ships to apply bonuses to, and that's pretty much the only noteworthy thing it does. No measurable performance impact, even for very very very big battles.
 
 # Compatibility
 

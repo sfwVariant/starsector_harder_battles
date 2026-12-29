@@ -27,6 +27,11 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * lose (e.g. Secrets of the Frontier's tactical expansion claims every fleet
  * battle at the same priority), but CombatEnginePlugins always run.
  *
+ * Ships whose campaign fleet cannot be resolved are retried for a few
+ * seconds; after that grace period the combat owner is used as a fallback:
+ * owner 1 means enemy, so the ship gets the main fleet's bonuses. Any other
+ * unresolvable owner is ignored for the rest of the battle.
+ *
  * Application happens in advance(), not init(): the engine's init() runs
  * before ships have spawned, so getShips() is empty there. Each ship is
  * processed once per battle (tracked in {@code processed}); ships that
@@ -226,14 +231,40 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 			CampaignFleetAPI fleet = resolveFleet(ship, battle);
 			if (fleet == null) {
 				// Fleet data may not be available yet (ship just deployed);
-				// retry on later scans, but give up after a few seconds so
-				// permanently unresolvable entities (fighters, modded ships)
-				// aren't retried for the whole battle.
+				// retry on later scans, but after the grace period fall back
+				// to the combat owner so permanently unresolvable entities
+				// (fighters, modded ships) aren't retried for the whole battle.
 				Long first = unresolvedSince.get(ship);
 				if (first == null) {
 					unresolvedSince.put(ship, now);
 				} else if (now - first > UNRESOLVED_TIMEOUT_MS) {
+					// Grace period expired. Fall back to the combat owner:
+					// 1 means enemy side, so give it the main fleet's bonuses.
+					// Anything else never resolves to something useful; ignore.
+					if (ship.getOwner() == 1) {
+						List<Bonus> specs;
+						if (sim) {
+							if (simSpecs == null) simSpecs = HarderBattlesDebugSnippets.rollForced();
+							specs = simSpecs;
+						} else {
+							specs = mainSpecs();
+							if (specs == null && mainFleet != null) {
+								// Main fleet has no stored roll: roll and store one.
+								specs = HarderBattlesDebugSnippets.rollForced();
+								mainSpecsCache = specs;
+								mainFleet.getMemoryWithoutUpdate().set(HarderBattlesSpecs.MEM_KEY,
+										HarderBattlesSpecs.serialize(specs));
+							}
+						}
+						if (specs != null) {
+							if (difficulty < 0) difficulty = HarderBattlesPlugin.getDifficulty();
+							apply(ship, specs, difficulty);
+							if (DEBUG) LOG.info("HarderBattles: owner fallback applied "
+									+ HarderBattlesSpecs.serialize(specs) + " to " + ship);
+						}
+					}
 					processed.add(ship); // never resolves; stop checking
+					unresolvedSince.remove(ship);
 				}
 				if (DEBUG && now - lastUnresolvedLog > 1000) {
 					lastUnresolvedLog = now;
@@ -288,6 +319,7 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 			if (difficulty < 0) difficulty = HarderBattlesPlugin.getDifficulty();
 			apply(ship, specs, difficulty);
 			processed.add(ship);
+			unresolvedSince.remove(ship);
 			if (DEBUG) LOG.info("HarderBattles: applied " + HarderBattlesSpecs.serialize(specs)
 					+ " to " + ship + " (fleet=" + fleet.getId() + ")");
 		}
