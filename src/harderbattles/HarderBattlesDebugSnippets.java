@@ -20,7 +20,7 @@ import lunalib.lunaDebug.LunaSnippet;
 import lunalib.lunaDebug.SnippetBuilder;
 
 /**
- * Debug menu (LunaLib, F4) snippets for manipulating fleet specialisations:
+ * Debug menu (LunaLib, F4) snippets for manipulating fleet specializations:
  * reroll existing bonuses, and cycle a forced bonus per pool for all newly
  * rolled bonuses.
  */
@@ -28,7 +28,7 @@ public final class HarderBattlesDebugSnippets {
 
 	private static final Map<Pool, Bonus> FORCED = new EnumMap<>(Pool.class);
 
-	/** When true, fleet specialisations are also applied to simulation battles. */
+	/** When true, fleet specializations are also applied to simulation battles. */
 	private static boolean APPLY_TO_SIM = false;
 
 	/** When true, the player's fleet receives the enemy fleet's bonuses too. */
@@ -43,7 +43,7 @@ public final class HarderBattlesDebugSnippets {
 		LunaDebug.addSnippet(new ApplyToPlayerSnippet());
 	}
 
-	/** Whether fleet specialisations should be applied to simulation battles. */
+	/** Whether fleet specializations should be applied to simulation battles. */
 	public static boolean isApplyToSim() {
 		return APPLY_TO_SIM;
 	}
@@ -62,7 +62,7 @@ public final class HarderBattlesDebugSnippets {
 		return b != null && b.pool == pool ? b : null;
 	}
 
-	/** Roll fresh specialisations, overriding the pool's forced bonus if set. */
+	/** Roll fresh specializations, overriding the pool's forced bonus if set. */
 	public static List<Bonus> rollForced() {
 		List<Bonus> specs = HarderBattlesSpecs.roll();
 		for (int i = 0; i < specs.size(); i++) {
@@ -84,7 +84,7 @@ public final class HarderBattlesDebugSnippets {
 		return b == null ? "none" : b.flavorName + " (" + b.displayName + ")";
 	}
 
-	/** Rerolls the specialisations of every fleet that currently has one. */
+	/** Rerolls the specializations of every fleet that currently has one. */
 	private static class RerollBonusesSnippet extends LunaSnippet {
 		@Override
 		public String getName() {
@@ -93,7 +93,7 @@ public final class HarderBattlesDebugSnippets {
 
 		@Override
 		public String getDescription() {
-			return "Rerolls the specialisations of every existing fleet that has them. "
+			return "Rerolls the specializations of every existing fleet that has them. "
 					+ "Forced bonuses (see the Force snippets) are applied to the new rolls.";
 		}
 
@@ -121,12 +121,12 @@ public final class HarderBattlesDebugSnippets {
 						HarderBattlesSpecs.serialize(specs));
 				rerolled++;
 			}
-			output.addPara("Rerolled specialisations of " + rerolled + " fleet(s).", 0f,
+			output.addPara("Rerolled specializations of " + rerolled + " fleet(s).", 0f,
 					Misc.getPositiveHighlightColor(), Misc.getPositiveHighlightColor());
 		}
 	}
 
-	/** Toggles whether fleet specialisations are applied to simulation battles. */
+	/** Toggles whether fleet specializations are applied to simulation battles. */
 	private static class ApplyToSimBattlesSnippet extends LunaSnippet {
 		@Override
 		public String getName() {
@@ -135,7 +135,7 @@ public final class HarderBattlesDebugSnippets {
 
 		@Override
 		public String getDescription() {
-			return "When enabled, fleet specialisations (including any forced bonuses) are also "
+			return "When enabled, fleet specializations (including any forced bonuses) are also "
 					+ "applied to simulation battles. Disabled by default.";
 		}
 
@@ -235,9 +235,9 @@ public final class HarderBattlesDebugSnippets {
 				sb.append("; ").append(b.flavorName).append(" (").append(b.displayName).append(')');
 			}
 			return "Cycles the forced " + pool.name().toLowerCase() + " bonus for all newly rolled "
-					+ "fleet specialisations: each click advances to the next option, wrapping back "
+					+ "fleet specializations: each click advances to the next option, wrapping back "
 					+ "to none. Use \"Harder Battles - Reroll Fleet Bonuses\" to apply it to fleets "
-					+ "that already have specialisations.\nOptions: " + sb + ".";
+					+ "that already have specializations.\nOptions: " + sb + ".";
 		}
 
 		@Override

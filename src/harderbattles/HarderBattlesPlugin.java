@@ -28,7 +28,7 @@ public class HarderBattlesPlugin extends BaseModPlugin {
 
 	@Override
 	public void onGameLoad(boolean newGame) {
-		// All specialisation application happens in an EveryFrameCombatPlugin,
+		// All specialization application happens in an EveryFrameCombatPlugin,
 		// which runs for every combat engine (real battles and simulations
 		// alike) regardless of which BattleCreationPlugin other mods claim.
 		// CombatEngine.init() picks up every CombatEnginePlugin in ScriptStore's
@@ -48,8 +48,8 @@ public class HarderBattlesPlugin extends BaseModPlugin {
 		// left the pre-battle info and debug options missing while the (persisted)
 		// LunaLib settings entry still showed.
 		LunaSettings.SettingsCreator.addInt(HarderBattlesSpecs.MOD_ID, "difficulty",
-				"Difficulty", "Strength of enemy fleet specialisations. 1 = weakest, 20 = strongest.",
-				1, 1, 20, "Harder Battles");
+				"Difficulty", "Strength of enemy fleet specializations. 1 = weakest, 20 = strongest.",
+				1, 1, 20, "");
 		LunaSettings.SettingsCreator.refresh(HarderBattlesSpecs.MOD_ID);
 
 		new HarderBattlesDialogListener(); // registers itself

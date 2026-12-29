@@ -7,20 +7,20 @@ import lunalib.backend.ui.settings.LunaSettingsLoader;
 
 /**
  * Builds and refreshes the informational Text setting that lists every fleet
- * specialisation, grouped by pool, with its magnitude at the current
+ * specialization, grouped by pool, with its magnitude at the current
  * difficulty. The row is replaced in LunaLib's settings data whenever the
  * difficulty changes, so the displayed numbers track the setting.
  */
 public final class HarderBattlesInfoText {
 
-	public static final String FIELD_ID = "specialisations_info";
+	public static final String FIELD_ID = "specializations_info";
 
 	private HarderBattlesInfoText() {}
 
 	/** Full info text for the given difficulty (1-5). */
 	public static String build(int difficulty) {
 		StringBuilder sb = new StringBuilder();
-		sb.append("Every enemy fleet gains one random specialisation from each category. ");
+		sb.append("Every enemy fleet gains one random specialization from each category. ");
 		sb.append("Values below are for the current difficulty (").append(difficulty).append(").\n");
 		for (HarderBattlesSpecs.Pool pool : HarderBattlesSpecs.Pool.values()) {
 			sb.append('\n').append('[').append(poolLabel(pool)).append("]\n");
@@ -37,8 +37,8 @@ public final class HarderBattlesInfoText {
 
 	private static String poolLabel(HarderBattlesSpecs.Pool pool) {
 		switch (pool) {
-		case OFFENSE: return "Offence";
-		case DEFENSE: return "Defence";
+		case OFFENSE: return "Offense";
+		case DEFENSE: return "Defense";
 		default: return "Hybrid";
 		}
 	}

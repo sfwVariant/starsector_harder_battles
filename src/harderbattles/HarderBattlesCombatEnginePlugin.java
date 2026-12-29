@@ -19,7 +19,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import harderbattles.HarderBattlesSpecs.Bonus;
 
 /**
- * Applies fleet specialisations during combat. This runs for every combat
+ * Applies fleet specializations during combat. This runs for every combat
  * engine (real battles and simulations alike). This is the only application
  * path: BattleCreationPlugins are tied against other mods' picks and may
  * lose (e.g. Secrets of the Frontier's tactical expansion claims every fleet
@@ -35,14 +35,14 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * campaign fleet cannot be resolved are also retried on later frames
  * instead of being permanently skipped.
  *
- * Real battles: the enemy fleet's stored specialisations are applied to its
+ * Real battles: the enemy fleet's stored specializations are applied to its
  * ships. Simulation battles: fresh rolls are applied, gated on the
  * "apply to sim" debug toggle, since sims bypass CampaignState.startBattle
- * and never get their specialisations rolled by the dialogue listener.
+ * and never get their specializations rolled by the dialogue listener.
  *
  * With the "apply to player" debug toggle enabled, the player's ships also
  * receive the enemy fleet's bonuses (the simulated roll in sims). The player
- * fleet never gets specialisations of its own otherwise.
+ * fleet never gets specializations of its own otherwise.
  */
 public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin {
 
@@ -166,7 +166,7 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				specs = simSpecs;
 			} else if (fleet == playerFleet) {
 				// The player receives the enemy fleet's bonuses; wait until the
-				// enemy's specialisations are known (retry on later frames).
+				// enemy's specializations are known (retry on later frames).
 				if (!applyToPlayer) continue;
 				specs = enemySpecs(battle, playerFleet);
 				if (specs == null) continue;
@@ -188,7 +188,7 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 	}
 
 	/**
-	 * The first enemy fleet's stored specialisations in the battle, or null if
+	 * The first enemy fleet's stored specializations in the battle, or null if
 	 * none has been rolled yet. Used to give the player fleet the enemy's
 	 * bonuses when the "apply to player" toggle is enabled.
 	 */
@@ -229,7 +229,7 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 		return null;
 	}
 
-	/** Applies the specialisations to a single ship. */
+	/** Applies the specializations to a single ship. */
 	private static void apply(ShipAPI ship, List<Bonus> specs, int difficulty) {
 		MutableShipStatsAPI stats = ship.getMutableStats();
 		for (Bonus bonus : specs) {
@@ -252,9 +252,6 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				stats.getBallisticRoFMult().modifyMult(id, 1f + pct / 100f);
 				stats.getEnergyRoFMult().modifyMult(id, 1f + pct / 100f);
 				stats.getMissileRoFMult().modifyMult(id, 1f + pct / 100f);
-				break;
-			case ARMOR:
-				stats.getArmorBonus().modifyPercent(id, pct);
 				break;
 			case SHIELD_DAMAGE_TAKEN:
 				stats.getShieldDamageTakenMult().modifyMult(id, 1f + pct / 100f); // pct is negative

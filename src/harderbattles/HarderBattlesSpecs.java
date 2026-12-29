@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Fleet specialisation definitions: pools, roll logic, magnitude tables and
+ * Fleet specialization definitions: pools, roll logic, magnitude tables and
  * serialization to/from fleet memory.
  */
 public final class HarderBattlesSpecs {
@@ -22,13 +22,12 @@ public final class HarderBattlesSpecs {
 		WEAPON_DAMAGE(Pool.OFFENSE, "Volatile Munitions", "Weapon Damage", 10f, 50f),
 		WEAPON_ROF(Pool.OFFENSE, "Bypassed Weapon Safeties", "Weapon Fire Rate", 15f, 75f),
 
-		ARMOR(Pool.DEFENSE, "Special Armor Composites", "Total Armor", 20f, 100f),
 		SHIELD_DAMAGE_TAKEN(Pool.DEFENSE, "Flexible Shield Deformers", "Damage Taken by Shields", -10f, -50f),
-		HULL(Pool.DEFENSE, "Redundant Hull Sections", "Total Hull", 20f, 100f),
+		HULL(Pool.DEFENSE, "Redundant Hull Sections", "Hull Strength", 20f, 100f),
 
 		FLUX_CAPACITY(Pool.HYBRID, "Extra Capacitor Banks", "Flux Capacity", 20f, 100f),
 		FLUX_DISSIPATION(Pool.HYBRID, "Active Flux Dispersers", "Flux Dissipation", 20f, 100f),
-		MAX_SPEED(Pool.HYBRID, "Custom Engine Tuning", "Maximum Speed", 10f, 50f),
+		MAX_SPEED(Pool.HYBRID, "Custom Engine Tuning", "Max Engine Speed", 10f, 50f),
 		MANEUVERABILITY(Pool.HYBRID, "Extra Maneuvering Thrusters", "Maneuverability", 20f, 100f);
 
 		public final Pool pool;
@@ -73,7 +72,7 @@ public final class HarderBattlesSpecs {
 		return out;
 	}
 
-	/** Serialize as "off:WEAPON_RANGE|def:ARMOR|hyb:FLUX_CAPACITY". */
+	/** Serialize as "off:WEAPON_RANGE|def:HULL|hyb:FLUX_CAPACITY". */
 	public static String serialize(List<Bonus> specs) {
 		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < specs.size(); i++) {
