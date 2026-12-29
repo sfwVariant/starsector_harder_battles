@@ -39,6 +39,10 @@ import harderbattles.HarderBattlesSpecs.Bonus;
  * ships. Simulation battles: fresh rolls are applied, gated on the
  * "apply to sim" debug toggle, since sims bypass CampaignState.startBattle
  * and never get their specialisations rolled by the dialogue listener.
+ *
+ * With the "apply to player" debug toggle enabled, the player's ships also
+ * receive the enemy fleet's bonuses (the simulated roll in sims). The player
+ * fleet never gets specialisations of its own otherwise.
  */
 public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin {
 
@@ -92,6 +96,8 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 
 		boolean sim = engine.isInCampaignSim();
 		if (sim && !HarderBattlesDebugSnippets.isApplyToSim()) return;
+
+		boolean applyToPlayer = HarderBattlesDebugSnippets.isApplyToPlayer();
 
 		int difficulty = HarderBattlesPlugin.getDifficulty();
 		CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
@@ -151,12 +157,19 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 				}
 				continue;
 			}
-			if (fleet == playerFleet) continue;
-
 			List<Bonus> specs;
 			if (sim) {
+				// Player ships only get the simulated bonuses when the
+				// "apply to player" toggle is enabled.
+				if (fleet == playerFleet && !applyToPlayer) continue;
 				if (simSpecs == null) simSpecs = HarderBattlesDebugSnippets.rollForced();
 				specs = simSpecs;
+			} else if (fleet == playerFleet) {
+				// The player receives the enemy fleet's bonuses; wait until the
+				// enemy's specialisations are known (retry on later frames).
+				if (!applyToPlayer) continue;
+				specs = enemySpecs(battle, playerFleet);
+				if (specs == null) continue;
 			} else {
 				specs = HarderBattlesSpecs.deserialize(
 						fleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
@@ -172,6 +185,22 @@ public class HarderBattlesCombatEnginePlugin extends BaseEveryFrameCombatPlugin 
 			if (DEBUG) LOG.info("HarderBattles: applied " + HarderBattlesSpecs.serialize(specs)
 					+ " to " + ship + " (fleet=" + fleet.getId() + ")");
 		}
+	}
+
+	/**
+	 * The first enemy fleet's stored specialisations in the battle, or null if
+	 * none has been rolled yet. Used to give the player fleet the enemy's
+	 * bonuses when the "apply to player" toggle is enabled.
+	 */
+	private static List<Bonus> enemySpecs(BattleAPI battle, CampaignFleetAPI playerFleet) {
+		if (battle == null) return null;
+		for (CampaignFleetAPI fleet : battle.getNonPlayerSide()) {
+			if (fleet == null || fleet == playerFleet) continue;
+			List<Bonus> specs = HarderBattlesSpecs.deserialize(
+					fleet.getMemoryWithoutUpdate().getString(HarderBattlesSpecs.MEM_KEY));
+			if (specs != null) return specs;
+		}
+		return null;
 	}
 
 	/** Whether the ship belongs to the player fleet. */

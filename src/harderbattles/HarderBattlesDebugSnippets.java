@@ -31,17 +31,26 @@ public final class HarderBattlesDebugSnippets {
 	/** When true, fleet specialisations are also applied to simulation battles. */
 	private static boolean APPLY_TO_SIM = false;
 
+	/** When true, the player's fleet receives the enemy fleet's bonuses too. */
+	private static boolean APPLY_TO_PLAYER = false;
+
 	static {
 		LunaDebug.addSnippet(new RerollBonusesSnippet());
 		LunaDebug.addSnippet(new ForceBonusSnippet(Pool.OFFENSE, "Harder Battles - Force Offensive Bonus"));
 		LunaDebug.addSnippet(new ForceBonusSnippet(Pool.DEFENSE, "Harder Battles - Force Defensive Bonus"));
 		LunaDebug.addSnippet(new ForceBonusSnippet(Pool.HYBRID, "Harder Battles - Force Hybrid Bonus"));
 		LunaDebug.addSnippet(new ApplyToSimBattlesSnippet());
+		LunaDebug.addSnippet(new ApplyToPlayerSnippet());
 	}
 
 	/** Whether fleet specialisations should be applied to simulation battles. */
 	public static boolean isApplyToSim() {
 		return APPLY_TO_SIM;
+	}
+
+	/** Whether the player's fleet should receive the enemy fleet's bonuses. */
+	public static boolean isApplyToPlayer() {
+		return APPLY_TO_PLAYER;
 	}
 
 	/** Registers the snippets with LunaLib; called once from the mod plugin. */
@@ -151,6 +160,44 @@ public final class HarderBattlesDebugSnippets {
 			APPLY_TO_SIM = raw instanceof Boolean && (Boolean) raw;
 			output.addPara("Harder Battles - Apply to Sim Battles: "
 					+ (APPLY_TO_SIM ? "enabled." : "disabled."), 0f,
+					Misc.getPositiveHighlightColor(), Misc.getPositiveHighlightColor());
+		}
+	}
+
+	/** Toggles whether the player's fleet also receives the enemy's bonuses. */
+	private static class ApplyToPlayerSnippet extends LunaSnippet {
+		@Override
+		public String getName() {
+			return "Harder Battles - Apply to Player";
+		}
+
+		@Override
+		public String getDescription() {
+			return "When enabled, the player's fleet receives the same bonuses as the enemy fleet "
+					+ "in battles (and the simulated bonuses in simulation battles). Disabled by default.";
+		}
+
+		@Override
+		public String getModId() {
+			return HarderBattlesSpecs.MOD_ID;
+		}
+
+		@Override
+		public List<String> getTags() {
+			return Arrays.asList(SnippetTags.Debug.toString());
+		}
+
+		@Override
+		public void addParameters(SnippetBuilder builder) {
+			builder.addBooleanParameter("Apply to player", "apply_to_player", APPLY_TO_PLAYER);
+		}
+
+		@Override
+		public void execute(Map<String, Object> parameters, TooltipMakerAPI output) {
+			Object raw = parameters == null ? null : parameters.get("apply_to_player");
+			APPLY_TO_PLAYER = raw instanceof Boolean && (Boolean) raw;
+			output.addPara("Harder Battles - Apply to Player: "
+					+ (APPLY_TO_PLAYER ? "enabled." : "disabled."), 0f,
 					Misc.getPositiveHighlightColor(), Misc.getPositiveHighlightColor());
 		}
 	}

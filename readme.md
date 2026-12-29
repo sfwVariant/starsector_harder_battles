@@ -44,5 +44,6 @@ There are a few tools in the debug menu snippets (LunaLib, press F4 in-game). No
 3. **Force defensive** - same as above, but for defensive bonuses.
 4. **Force hybrid** - same as above, but for hybrid bonuses.
 5. **Apply to Sim Battles** - this makes fleet bonuses apply to simulator battles. Normally they do not. They use the same settings as above, so they're random if you haven't picked any forced bonuses.
+6. **Apply to Player** - this makes the enemy's bonuses also apply to your ships. This is particularly useful for testing things in the simulator.
 
 You have to press "reroll bonuses" to apply the forced bonuses to existing fleets, otherwise only new rolls will get them.
